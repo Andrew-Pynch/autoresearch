@@ -436,7 +436,7 @@ WINDOW_PATTERN = "L"    # all full attention (simpler for small model)
 
 # Optimization
 TOTAL_BATCH_SIZE = 2**17 # ~131K tokens per optimizer step (reduced for 3080 10GB)
-EMBEDDING_LR = 1.5      # learning rate for token embeddings (Adam)
+EMBEDDING_LR = 1.8      # learning rate for token embeddings (Adam)
 UNEMBEDDING_LR = 0.004  # learning rate for lm_head (Adam)
 MATRIX_LR = 0.07        # learning rate for matrix parameters (Muon)
 SCALAR_LR = 0.5         # learning rate for per-layer scalars (Adam)
