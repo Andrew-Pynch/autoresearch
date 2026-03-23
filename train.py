@@ -158,9 +158,9 @@ class GPT(nn.Module):
             torch.nn.init.uniform_(block.attn.c_q.weight, -s, s)
             torch.nn.init.uniform_(block.attn.c_k.weight, -s, s)
             torch.nn.init.uniform_(block.attn.c_v.weight, -s, s)
-            torch.nn.init.normal_(block.attn.c_proj.weight, mean=0.0, std=0.001)
+            torch.nn.init.zeros_(block.attn.c_proj.weight)
             torch.nn.init.uniform_(block.mlp.c_fc.weight, -s, s)
-            torch.nn.init.normal_(block.mlp.c_proj.weight, mean=0.0, std=0.001)
+            torch.nn.init.zeros_(block.mlp.c_proj.weight)
         # Per-layer scalars
         self.resid_lambdas.fill_(1.0)
         self.x0_lambdas.fill_(0.1)
@@ -529,7 +529,13 @@ def get_muon_momentum(step):
     return (1 - frac) * 0.85 + frac * 0.95
 
 def get_weight_decay(progress):
-    return WEIGHT_DECAY * (1 - progress)
+    # Keep WD constant during stable phase, decay only during warmdown
+    warmdown_start = 1.0 - WARMDOWN_RATIO
+    if progress < warmdown_start:
+        return WEIGHT_DECAY
+    else:
+        cooldown_progress = (progress - warmdown_start) / WARMDOWN_RATIO
+        return WEIGHT_DECAY * (1 - cooldown_progress)
 
 # ---------------------------------------------------------------------------
 # Training loop
